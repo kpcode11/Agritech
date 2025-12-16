@@ -25,7 +25,7 @@ motor
 pymongo
 
 # RSS Feed Parser
-feedparser
+feedparser>=6.0.11
 
 # Text-to-Speech
 edge-tts
