@@ -53,12 +53,14 @@ class DiseaseDetection(BaseModel):
 class ThreatAssessment(BaseModel):
     """Overall threat assessment from all agents."""
     threat_level: str = "LOW"  # LOW, MEDIUM, HIGH, CRITICAL
+    confidence: float = Field(0.0, ge=0.0, le=1.0, description="Overall confidence score (0-1)")
     threats_detected: List[str] = []
     satellite_status: Optional[SatelliteData] = None
     weather_status: Optional[WeatherData] = None
     news_alerts: List[NewsAlert] = []
     disease_detected: Optional[DiseaseDetection] = None
     recommendations: List[str] = []
+    detailed_analysis: Optional[str] = None
     timestamp: datetime = Field(default_factory=datetime.utcnow)
 
 

@@ -3,10 +3,14 @@
 import { useState } from 'react';
 
 interface RiskAssessment {
-  risk_level: string;
+  threat_level: string;
   confidence: number;
-  threats: Array<{ type: string; source: string }>;
+  threats_detected: string[];
   recommendations: string[];
+  detailed_analysis?: string;
+  satellite_status?: any;
+  weather_status?: any;
+  news_alerts?: any[];
 }
 
 export default function Home() {
@@ -152,41 +156,87 @@ export default function Home() {
                 
                 {/* Risk Level Badge */}
                 <div className="mb-6">
-                  <div className={`inline-block ${getRiskColor(assessment.risk_level)} text-white px-6 py-3 rounded-lg text-xl font-bold`}>
-                    {assessment.risk_level} RISK
+                  <div className={`inline-block ${getRiskColor(assessment.threat_level)} text-white px-6 py-3 rounded-lg text-xl font-bold`}>
+                    {assessment.threat_level} RISK
                   </div>
-                  <p className="text-gray-600 mt-2">
-                    Confidence: {(assessment.confidence * 100).toFixed(0)}%
-                  </p>
+                  <div className="mt-3">
+                    <div className="flex items-center gap-2">
+                      <span className="text-gray-600 font-medium">Confidence Score:</span>
+                      <div className="flex-1 max-w-xs bg-gray-200 rounded-full h-3">
+                        <div 
+                          className="bg-blue-600 h-3 rounded-full transition-all duration-500"
+                          style={{ width: `${assessment.confidence * 100}%` }}
+                        />
+                      </div>
+                      <span className="text-gray-800 font-bold">{(assessment.confidence * 100).toFixed(0)}%</span>
+                    </div>
+                  </div>
                 </div>
 
+                {/* Detailed Analysis */}
+                {assessment.detailed_analysis && (
+                  <div className="mb-6 bg-blue-50 border-l-4 border-blue-500 p-4 rounded">
+                    <h3 className="text-lg font-semibold mb-2 text-blue-900">📋 Analysis Summary</h3>
+                    <p className="text-blue-800">{assessment.detailed_analysis}</p>
+                  </div>
+                )}
+
                 {/* Threats */}
-                {assessment.threats && assessment.threats.length > 0 && (
+                {assessment.threats_detected && assessment.threats_detected.length > 0 && (
                   <div className="mb-6">
                     <h3 className="text-lg font-semibold mb-3 text-gray-800">⚠️ Detected Threats</h3>
                     <div className="space-y-2">
-                      {assessment.threats.map((threat, idx) => (
+                      {assessment.threats_detected.map((threat, idx) => (
                         <div key={idx} className="bg-red-50 border-l-4 border-red-500 p-3 rounded">
-                          <p className="font-medium text-red-800">{threat.type}</p>
-                          <p className="text-sm text-red-600">Source: {threat.source}</p>
+                          <p className="font-medium text-red-800">{threat}</p>
                         </div>
                       ))}
                     </div>
                   </div>
                 )}
 
+                {/* Data Sources Status */}
+                <div className="mb-6">
+                  <h3 className="text-lg font-semibold mb-3 text-gray-800">📡 Data Sources</h3>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className={`p-3 rounded ${assessment.satellite_status ? 'bg-green-50 border-green-500' : 'bg-gray-100 border-gray-300'} border-l-4`}>
+                      <span className="font-medium">🛰️ Satellite:</span>
+                      <span className="ml-2">{assessment.satellite_status ? '✓ Active' : '○ No Data'}</span>
+                    </div>
+                    <div className={`p-3 rounded ${assessment.weather_status ? 'bg-green-50 border-green-500' : 'bg-gray-100 border-gray-300'} border-l-4`}>
+                      <span className="font-medium">☁️ Weather:</span>
+                      <span className="ml-2">{assessment.weather_status ? '✓ Active' : '○ No Data'}</span>
+                    </div>
+                    <div className={`p-3 rounded ${assessment.news_alerts && assessment.news_alerts.length > 0 ? 'bg-green-50 border-green-500' : 'bg-gray-100 border-gray-300'} border-l-4`}>
+                      <span className="font-medium">📰 News:</span>
+                      <span className="ml-2">{assessment.news_alerts && assessment.news_alerts.length > 0 ? `✓ ${assessment.news_alerts.length} Alerts` : '○ No Alerts'}</span>
+                    </div>
+                    <div className={`p-3 rounded bg-gray-100 border-gray-300 border-l-4`}>
+                      <span className="font-medium">👁️ Vision:</span>
+                      <span className="ml-2">○ No Image</span>
+                    </div>
+                  </div>
+                </div>
+
                 {/* Recommendations */}
-                {assessment.recommendations && (
+                {assessment.recommendations && assessment.recommendations.length > 0 && (
                   <div>
                     <h3 className="text-lg font-semibold mb-3 text-gray-800">💡 Recommendations</h3>
                     <ul className="space-y-2">
                       {assessment.recommendations.map((rec, idx) => (
-                        <li key={idx} className="flex items-start">
-                          <span className="text-green-500 mr-2 text-xl">✓</span>
+                        <li key={idx} className="flex items-start bg-green-50 p-3 rounded">
+                          <span className="text-green-600 mr-2 text-xl shrink-0">✓</span>
                           <span className="text-gray-700">{rec}</span>
                         </li>
                       ))}
                     </ul>
+                  </div>
+                )}
+
+                {/* No Recommendations Warning */}
+                {(!assessment.recommendations || assessment.recommendations.length === 0) && (
+                  <div className="bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded">
+                    <p className="text-yellow-800">⚠️ No specific recommendations available. Continue regular monitoring.</p>
                   </div>
                 )}
               </div>
