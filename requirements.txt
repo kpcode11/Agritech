@@ -1,0 +1,35 @@
+# FastAPI Backend
+fastapi
+uvicorn[standard]
+python-multipart
+python-dotenv
+
+# AI & ML
+google-generativeai
+langgraph
+langchain
+langchain-google-genai
+
+# Data Processing
+pandas
+numpy
+Pillow
+
+# HTTP Requests
+httpx
+aiohttp
+requests
+
+# Database
+motor
+pymongo
+
+# RSS Feed Parser
+feedparser
+
+# Text-to-Speech
+edge-tts
+
+# Utilities
+pydantic
+pydantic-settings
